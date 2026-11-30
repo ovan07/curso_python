@@ -12,3 +12,8 @@ class Estudiante(BaseModel):
     curso:str
     email:str
     calificacion:float
+
+class InfoCurso:
+    def __init__(self, curso, media):
+        self.curso = curso
+        self.media = media
