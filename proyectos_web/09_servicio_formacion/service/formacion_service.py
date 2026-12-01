@@ -1,6 +1,5 @@
 import httpx as http
 import polars as pl
-from typing import List
 from fastapi import HTTPException
 
 from model.estudiantes_model import Alumno, Estudiante, InfoCurso

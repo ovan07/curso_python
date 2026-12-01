@@ -27,5 +27,5 @@ def buscar_alumnos_curso(curso: str):
 
 @router.delete("/alumno/{email}")
 def eliminar_libro(email: str):
-    servicio.eliminar_alumno(email)
+    return servicio.eliminar_alumno(email)
 

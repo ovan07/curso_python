@@ -16,8 +16,31 @@ git status
 \\G-CAS-3711\curso_python_tardes
 
 
-#Se solicita la inserción de un número y el programa nos dirá
-#si es par o impar. Después, se pregunta si quiere introducir otro número
-#Si dice que sí(S), se vuelve a pedir el número y a indicar si es par o impar. 
-#A continuación se vuelve a preguntar si quiere introducir otro número, y así hasta
-#que diga que no(N)
+#condiciones para el json empleado para mongdb
+
+$set - Establecer un valor
+$eq – Igual a.
+$ne – Distinto de.
+$gt – Mayor que.
+$gte – Mayor o igual que.
+$lt – Menor que.
+$lte – Menor o igual que.
+$in – Coincide con alguno de los valores de una lista.
+$nin – No coincide con ninguno de los valores de una lista.
+$or, $and, $not 
+
+
+#docker
+dockerfile:
+FROM python:3.15.2-slim
+WORKDIR /app
+ADD ./app /app
+ENV HOST_DB=10.95.146.202
+RUN pip install --no-cache-dir -r /app/requirements.txt
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+docker build -t imgalumnos .
+docker run --name alumnos -e PASS_DB=root -p 8001:8000 imgalumnos
+
+docker build -t imgformacion .
+docker run --name formacion -p 8002:8000 imgformacion

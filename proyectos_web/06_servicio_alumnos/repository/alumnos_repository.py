@@ -45,3 +45,12 @@ class AlumnosRepository:
         cursor.execute(sql, (email,))
         con.commit()
         con.close()
+
+    def find_by_email(self, email: str):
+        sql = "select * from alumnos where email=%s"
+        con = connection_pool.get_connection()
+        cursor = con.cursor(dictionary=True)
+        cursor.execute(sql, (email,))
+        alumno = cursor.fetchone()
+        con.close()
+        return alumno

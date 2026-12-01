@@ -3,9 +3,10 @@ import httpx as http
 import json
 import matplotlib.pyplot as plt
 
-url1 = "http://localhost:9000/estudiante"
-url2 = "http://localhost:9000/estudiantes"
-url3 = "http://localhost:9000/info"
+url = "http://localhost:8002"
+url1 = url+"/estudiante"
+url2 = url+"/estudiantes"
+url3 = url+"/info"
 
 # imprime y rellena la tabla con los datos
 def generar_tabla(lista):

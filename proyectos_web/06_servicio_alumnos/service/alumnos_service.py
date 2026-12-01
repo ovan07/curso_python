@@ -22,4 +22,7 @@ class AlumnosService:
     #     return Alumno(**alumno)
 
     def eliminar_alumno(self, email):
-        self.repo.delete_by_email(email)
+        alumno = self.repo.find_by_email(email)
+        if alumno is not None:
+            self.repo.delete_by_email(email)
+        return alumno
