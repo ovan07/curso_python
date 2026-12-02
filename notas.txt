@@ -44,3 +44,47 @@ docker run --name alumnos -e PASS_DB=root -p 8001:8000 imgalumnos
 
 docker build -t imgformacion .
 docker run --name formacion -p 8002:8000 imgformacion
+
+---------------------------------------------------------------------------------------------------------
+
+Arquitectura por capas dentro de app/: config, model, repository, service, controller y main.py.
+Nombres: archivos en snake_case con sufijo de capa (alumnos_model.py, alumnos_repository.py...) y clases en singular o plural según la capa (Alumno, AlumnosRepository, AlumnosService).
+Modelo con Pydantic BaseModel.
+Repository con SQL a mano y connection_pool, abriendo y cerrando la conexión en cada método, con dictionary=True en los SELECT.
+Service con la lógica de negocio, devolviendo None cuando hay conflicto.
+Controller con APIRouter, response_model y HTTPException (409 en duplicados).
+Configuración mediante variables de entorno (PASS_DB, HOST_DB) y el pool en app_config.py.
+Imports relativos a app/ (from model...), porque el Dockerfile copia ./app a /app y ejecuta uvicorn main:app.
+
+proyecto_ventas/
+├── dockerfile
+├── sql/
+│   ├── schema.sql
+│   ├── datos_base.sql
+│   └── datos_ventas.sql
+├── generar_ventas.py
+├── app/                         # API FastAPI (igual que tu ejercicio)
+│   ├── requirements.txt
+│   ├── main.py
+│   ├── config/
+│   │   └── app_config.py
+│   ├── model/
+│   │   ├── producto_model.py    # Producto, ProductoFisico, ProductoDigital (herencia + @property)
+│   │   ├── cliente_model.py
+│   │   └── venta_model.py
+│   ├── repository/
+│   │   ├── productos_repository.py
+│   │   ├── clientes_repository.py
+│   │   └── ventas_repository.py
+│   ├── service/
+│   │   ├── productos_service.py
+│   │   ├── ventas_service.py
+│   │   └── estadisticas_service.py   # pandas y Polars
+│   └── controller/
+│       ├── productos_controller.py
+│       ├── ventas_controller.py
+│       └── estadisticas_controller.py
+└── dashboard/                   # Streamlit, consume la API
+    ├── requirements.txt
+    └── app.py
+
