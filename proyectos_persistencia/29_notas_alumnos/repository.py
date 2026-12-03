@@ -4,8 +4,8 @@ import polars as pl
 #pl.Config.set_tbl_cols(-1)
 #pl.Config.set_tbl_width_chars(-1)
 
-df1 = pl.read_csv("alumnos.csv")
-df2 = pl.read_csv("notas.csv")
+df1 = pl.read_csv("../alumnos.csv")
+df2 = pl.read_csv("../notas.csv")
 
 def cursos():
     return tabla_completa()["curso"].unique().sort().to_list()

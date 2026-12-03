@@ -32,10 +32,6 @@ class ProductosRepository:
             cursor = con.cursor(dictionary=True)
             cursor.execute(sql)
             resultados = cursor.fetchall()
-            # Diagnóstico en consola
-            print("Columnas detectadas:", cursor.column_names)
-            if resultados:
-                print("Primera fila:", resultados[0])
             return resultados
         finally:
             con.close()

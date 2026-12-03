@@ -48,6 +48,13 @@ docker run --name formacion -p 8002:8000 imgformacion
 docker build -t img_ventas .
 docker run --name ventas -e HOST_DB=10.95.146.202 -e PASS_DB=root -p 8005:8000 img_ventas
 
+
+docker ps
+docker images
+docker tag imgalumnos luisecb07/curso_python:img_alumnos
+docker -u luisecb07
+docker push luisecb07/curso_python:imgalumnos
+
 ---------------------------------------------------------------------------------------------------------
 
 Arquitectura por capas dentro de app/: config, model, repository, service, controller y main.py.

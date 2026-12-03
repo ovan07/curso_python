@@ -7,12 +7,19 @@ router = APIRouter()
 servicio = ProductosService()
 
 
-@router.post("/producto", response_model=Producto)
+@router.post("/producto_fisico", response_model=ProductoFisico)
+def alta_producto_fisico(producto_fisico: ProductoFisico):
+    return alta_producto(producto_fisico)
+
+@router.post("/producto_digital", response_model=ProductoDigital)
+def alta_producto_digital(producto_digital: ProductoDigital):
+    return alta_producto(producto_digital)
+
 def alta_producto(producto: ProductoFisico | ProductoDigital):
-    cliente = servicio.alta_producto(producto)
-    if cliente is None:
-        raise HTTPException(status_code = 409, detail = "No se admite un producto ya registrado")
-    return cliente
+    producto = servicio.alta_producto(producto)
+    if producto is None:
+        raise HTTPException(status_code=409, detail="No se admite un producto ya registrado")
+    return producto
 
 @router.get("/productos", response_model=list[Union[ProductoFisico, ProductoDigital]])
 def buscar_productos():

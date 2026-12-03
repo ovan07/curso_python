@@ -68,6 +68,9 @@ class VentasRepository:
             cursor = con.cursor(dictionary=True)
             cursor.execute(SQL_VENTAS, (None, None, None, None, id, id))
             ventas = _agrupar(cursor.fetchall())
-            return ventas[0] if ventas else None
+            if ventas:
+                return ventas[0]
+            else:
+                return None
         finally:
             con.close()

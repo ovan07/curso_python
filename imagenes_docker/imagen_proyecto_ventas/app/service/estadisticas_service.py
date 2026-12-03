@@ -19,8 +19,7 @@ class EstadisticasService:
         return filas
 
     # ---------- pandas ---------- #
-    def resumen(self, desde: Optional[date] = None, hasta: Optional[date] = None,
-                categoria: Optional[str] = None):
+    def resumen(self, desde: Optional[date] = None, hasta: Optional[date] = None, categoria: Optional[str] = None):
         df = pd.DataFrame(self._filas(desde, hasta, categoria))
         if df.empty:
             return {"ingresos": 0.0, "beneficio": 0.0, "margen_pct": 0.0, "n_ventas": 0,
@@ -38,8 +37,7 @@ class EstadisticasService:
             "clientes_activos": int(df["cliente_id"].nunique()),
         }
 
-    def ventas_mes(self, desde: Optional[date] = None, hasta: Optional[date] = None,
-                   categoria: Optional[str] = None):
+    def ventas_mes(self, desde: Optional[date] = None, hasta: Optional[date] = None, categoria: Optional[str] = None):
         df = pd.DataFrame(self._filas(desde, hasta, categoria))
         if df.empty:
             return []
@@ -54,8 +52,7 @@ class EstadisticasService:
         return res.to_dict("records")
 
     # ---------- Polars ---------- #
-    def top_productos(self, desde: Optional[date] = None, hasta: Optional[date] = None,
-                      categoria: Optional[str] = None, limit: int = 5):
+    def top_productos(self, desde: Optional[date] = None, hasta: Optional[date] = None, categoria: Optional[str] = None, limit: int = 5):
         filas = self._filas(desde, hasta, categoria)
         if not filas:
             return []
@@ -67,8 +64,7 @@ class EstadisticasService:
                   .head(limit)
                   .to_dicts())
 
-    def por_categoria(self, desde: Optional[date] = None, hasta: Optional[date] = None,
-                      categoria: Optional[str] = None):
+    def por_categoria(self, desde: Optional[date] = None, hasta: Optional[date] = None, categoria: Optional[str] = None):
         filas = self._filas(desde, hasta, categoria)
         if not filas:
             return []
@@ -82,8 +78,7 @@ class EstadisticasService:
                   .sort("ingresos", descending=True)
                   .to_dicts())
 
-    def top_clientes(self, desde: Optional[date] = None, hasta: Optional[date] = None,
-                     categoria: Optional[str] = None, limit: int = 5):
+    def top_clientes(self, desde: Optional[date] = None, hasta: Optional[date] = None, categoria: Optional[str] = None, limit: int = 5):
         filas = self._filas(desde, hasta, categoria)
         if not filas:
             return []

@@ -6,4 +6,6 @@ pandas
 polars
 streamlit
 requests
+httpx
+matplotlib
 plotly
