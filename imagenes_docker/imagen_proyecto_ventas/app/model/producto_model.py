@@ -19,10 +19,10 @@ class Producto(BaseModel):
 
     @computed_field
     @property
-    def margen(self) -> float:
+    def margen(self) -> float:              # Margen de beneficio en % sobre el precio de venta
         return round((self.precio - self.coste) / self.precio * 100, 2)
 
-    def hay_stock(self, cantidad: int) -> bool:
+    def hay_stock(self, cantidad: int) -> bool:     # Por defecto no hay límite (productos digitales)
         return True
 
 class ProductoFisico(Producto):

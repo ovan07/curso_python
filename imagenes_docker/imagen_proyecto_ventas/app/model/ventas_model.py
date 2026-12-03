@@ -6,11 +6,11 @@ from pydantic import BaseModel, Field, computed_field
 class LineaVenta(BaseModel):
     producto_id: int
     cantidad: int
-    precio_unitario: Optional[float] = None  # lo fija el servicio con el precio del producto
+    precio_unitario: Optional[float] = None
 
     @computed_field
     @property
-    def subtotal(self):
+    def subtotal(self) -> float:
         return round((self.precio_unitario or 0) * self.cantidad, 2)
 
 
@@ -22,5 +22,5 @@ class Venta(BaseModel):
 
     @computed_field
     @property
-    def total(self):
+    def total(self) -> float:
         return round(sum(linea.subtotal for linea in self.lineas), 2)

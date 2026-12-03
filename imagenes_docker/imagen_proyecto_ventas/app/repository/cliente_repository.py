@@ -24,6 +24,16 @@ class ClientesRepository:
         finally:
             con.close()
 
+    def find_by_id(self, id: int):
+        sql = "select * from clientes where id=%s"
+        con = connection_pool.get_connection()
+        try:
+            cursor = con.cursor(dictionary=True)
+            cursor.execute(sql, (id,))
+            return cursor.fetchone()
+        finally:
+            con.close()
+
     def find_by_email(self, email: str):
         sql = "select * from clientes where email=%s"
         con = connection_pool.get_connection()

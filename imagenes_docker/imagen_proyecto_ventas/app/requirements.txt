@@ -4,3 +4,6 @@ uvicorn
 mysql-connector-python
 pandas
 polars
+streamlit
+requests
+plotly

@@ -60,6 +60,16 @@ class ProductosRepository:
         finally:
             con.close()
 
+    def find_by_id(self, id: int):
+        sql = "select * from productos where id=%s"
+        con = connection_pool.get_connection()
+        try:
+            cursor = con.cursor(dictionary=True)
+            cursor.execute(sql, (id,))
+            return cursor.fetchone()
+        finally:
+            con.close()
+
     def find_by_nombre(self, nombre: str):
         sql = "select * from productos where nombre=%s"
         con = connection_pool.get_connection()
