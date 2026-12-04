@@ -7,7 +7,7 @@ class Resumen(BaseModel):
     margen_pct: float
     n_ventas: int
     unidades: int
-    ticket_medio: float
+    ingreso_medio: float
     clientes_activos: int
 
 

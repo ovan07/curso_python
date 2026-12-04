@@ -23,7 +23,7 @@ class EstadisticasService:
         df = pd.DataFrame(self._filas(desde, hasta, categoria))
         if df.empty:
             return {"ingresos": 0.0, "beneficio": 0.0, "margen_pct": 0.0, "n_ventas": 0,
-                    "unidades": 0, "ticket_medio": 0.0, "clientes_activos": 0}
+                    "unidades": 0, "ingreso_medio": 0.0, "clientes_activos": 0}
         ingresos = float(df["ingreso"].sum())
         beneficio = float(df["beneficio"].sum())
         n_ventas = int(df["venta_id"].nunique())
@@ -33,7 +33,7 @@ class EstadisticasService:
             "margen_pct": round(beneficio / ingresos * 100, 2),
             "n_ventas": n_ventas,
             "unidades": int(df["cantidad"].sum()),
-            "ticket_medio": round(ingresos / n_ventas, 2),
+            "ingreso_medio": round(ingresos / n_ventas, 2),
             "clientes_activos": int(df["cliente_id"].nunique()),
         }
 

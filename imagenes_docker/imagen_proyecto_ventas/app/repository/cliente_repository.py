@@ -39,7 +39,7 @@ class ClientesRepository:
         con = connection_pool.get_connection()
         try:
             cursor = con.cursor(dictionary=True)
-            cursor.execute(sql, (id,))
+            cursor.execute(sql, (email,))
             return cursor.fetchone()
         finally:
             con.close()
