@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 import os
 from datetime import date
 
-url = os.getenv("API_URL", "http://localhost:8005")
+url = "http://localhost:8005"
 
 st.set_page_config(
     page_title="Panel de ventas",
