@@ -14,7 +14,7 @@ SQL_VENTAS = """
 """
 
 
-def _agrupar(filas):
+def agrupar(filas):
     #Une las filas venta+detalle en una lista de ventas, cada una con sus líneas
     ventas = {}
     for f in filas:
@@ -58,7 +58,7 @@ class VentasRepository:
         try:
             cursor = con.cursor(dictionary=True)
             cursor.execute(SQL_VENTAS, (desde, desde, hasta, hasta, None, None))
-            return _agrupar(cursor.fetchall())
+            return agrupar(cursor.fetchall())
         finally:
             con.close()
 
@@ -67,7 +67,7 @@ class VentasRepository:
         try:
             cursor = con.cursor(dictionary=True)
             cursor.execute(SQL_VENTAS, (None, None, None, None, id, id))
-            ventas = _agrupar(cursor.fetchall())
+            ventas = agrupar(cursor.fetchall())
             if ventas:
                 return ventas[0]
             else:

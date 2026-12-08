@@ -2,11 +2,10 @@ import streamlit as st
 import httpx as http
 import pandas as pd
 import matplotlib.pyplot as plt
-import plotly.express as px
-import json
+import os
 from datetime import date
 
-url = "http://localhost:8005"
+url = os.getenv("API_URL", "http://localhost:8005")
 
 st.set_page_config(
     page_title="Panel de ventas",
@@ -14,10 +13,20 @@ st.set_page_config(
     layout="wide"
 )
 
-def eur(valor: float) -> str:   # Formato español: 1.234,56 €
+# acceso al API con cache,
+# para evitar que demore la carga de la pagina despues de la 1ra carga
+@st.cache_data(ttl=600, show_spinner=False)
+def api_get(ruta, params = None):
+    request = http.get(f"{url}{ruta}", params=params)
+    request.raise_for_status()
+    return request.json()
+
+# formato español: 1.234,56 €
+def eur(valor: float) -> str:
     return f"{valor:,.2f} €".replace(",", "X").replace(".", ",").replace("X", ".")
 
-def tabla_ventas(ventas, productos, clientes) -> pd.DataFrame:  # se crea una tabla con los datos del cliente y su producto
+# tabla con los datos del cliente y su producto
+def tabla_ventas(ventas, productos, clientes) -> pd.DataFrame:
     prod = {p["id"]: p for p in productos}
     cli = {c["id"]: c["nombre"] for c in clientes}
     filas = []
@@ -40,44 +49,43 @@ def tabla_ventas(ventas, productos, clientes) -> pd.DataFrame:  # se crea una ta
         df["Fecha"] = pd.to_datetime(df["Fecha"])
     return df
 
+# grafico de lineas
 def grafico_lineas(x, y1, y2, x_label, y_label, legend1 = None, legend2 = None):
     color_texto = "#808495"
 
-    fig, ax = plt.subplots()
+    fig, ax = plt.subplots(figsize=(10,5), dpi=150)
     ax.plot(x, y1, marker="o", label=legend1)
     ax.plot(x, y2, marker="s", label=legend2)
 
     fig.patch.set_facecolor("none")
     ax.set_facecolor("none")
-
-    # ax.set_title("Evolución mensual")
+    # ax.set_title("title")
     ax.set_xlabel(x_label, color=color_texto)
-    ax.set_ylabel(y_label, color=color_texto)
+    ax.set_ylabel(y_label, color=color_texto, rotation=90)
     ax.tick_params(axis="both", colors=color_texto)
     ax.tick_params(axis="x", rotation=15)
+    ax.grid(axis="both", color=color_texto, linestyle="--", alpha=0.5)
     ax.legend()
-    ax.grid()
+    ax.set_axisbelow(True)
 
     for spine in ax.spines.values():
         spine.set_edgecolor(color_texto)
 
-    st.pyplot(fig)
+    fig.tight_layout()
+
+    st.pyplot(fig, use_container_width=True)
     plt.close(fig)
 
-    # df_mes = pd.DataFrame(por_mes).melt(id_vars="mes", value_vars=["ingresos", "beneficio"], var_name="Concepto", value_name="€")
-    # fig = px.line(df_mes, x="mes", y="€", color="Concepto", markers=True,
-    #               labels={"mes": "Mes"})
-    # st.plotly_chart(fig, width="stretch")
-
+# grafico de barras
 def grafico_barras(x, y, x_label, y_label):
     color_texto = "#808495"
 
-    fig, ax = plt.subplots()
+    fig, ax = plt.subplots(figsize=(10,5), dpi=150)
     ax.bar(x, y)
 
     fig.patch.set_facecolor("none")
     ax.set_facecolor("none")
-
+    # ax.set_title("title")
     ax.set_xlabel(x_label, color=color_texto)
     ax.set_ylabel(y_label, color=color_texto)
     ax.tick_params(axis="both", colors=color_texto)
@@ -88,27 +96,13 @@ def grafico_barras(x, y, x_label, y_label):
     for spine in ax.spines.values():
         spine.set_edgecolor(color_texto)
 
-    st.pyplot(fig)
+    st.pyplot(fig, use_container_width=True)
     plt.close(fig)
 
-    # df_cat = pd.DataFrame(por_categoria)
-    # fig = px.bar(df_cat, x="categoria", y="ingresos", color="margen_pct",
-    #              labels={"categoria": "Categoría", "ingresos": "Ingresos (€)", "margen_pct": "Margen %"},
-    #              color_continuous_scale="Blues")
-    # st.plotly_chart(fig, width="stretch")
-    #
-    # df_prod = pd.DataFrame(top_productos).sort_values("ingresos")
-    # fig = px.bar(df_prod, x="ingresos", y="producto", orientation="h", hover_data=["unidades", "categoria"],
-    #              labels={"ingresos": "Ingresos (€)", "producto": ""})
-    # st.plotly_chart(fig, width="stretch")
-    #
-    # df_cli = pd.DataFrame(top_clientes).sort_values("ingresos")
-    # fig = px.bar(df_cli, x="ingresos", y="cliente", orientation="h", hover_data=["compras"], labels={"ingresos": "Ingresos (€)", "cliente": ""})
-    # st.plotly_chart(fig, width="stretch")
 
-productos = http.get(f"{url}/productos").json()
-clientes = http.get(f"{url}/clientes").json()
-ventas_todas = http.get(f"{url}/ventas").json()
+productos = api_get("/productos")
+clientes = api_get("/clientes")
+ventas_todas = api_get("/ventas")
 
 fechas = pd.to_datetime([v["fecha"] for v in ventas_todas])
 f_min = fechas.min().date()
@@ -128,13 +122,18 @@ with st.sidebar:
     if categoria != "Todas":
         parametros["categoria"] = categoria
 
+    # borra la cache y se vuelven a pedir los datos a las apis
+    if st.sidebar.button("Actualizar datos"):
+        st.cache_data.clear()
+        st.rerun()
+
 # datos ya filtrados, desde los endpoints:
-resumen = http.get(f"{url}/estadisticas/resumen", params = parametros).json()
-por_mes = http.get(f"{url}/estadisticas/ventas-mes", params = parametros).json()
-por_categoria = http.get(f"{url}/estadisticas/por-categoria", params = parametros).json()
-top_productos = http.get(f"{url}/estadisticas/top-productos", params = {**parametros, "limit": top_n}).json()
-top_clientes = http.get(f"{url}/estadisticas/top-clientes", params = {**parametros, "limit": top_n}).json()
-ventas = http.get(f"{url}/ventas", params = {"desde": parametros["desde"], "hasta": parametros["hasta"]}).json()
+resumen = api_get("/estadisticas/resumen", parametros)
+por_mes = api_get("/estadisticas/ventas-mes", parametros)
+por_categoria = api_get("/estadisticas/por-categoria", parametros)
+top_productos = api_get("/estadisticas/top-productos", {**parametros, "limit": top_n})
+top_clientes = api_get("/estadisticas/top-clientes", {**parametros, "limit": top_n})
+ventas = api_get("/ventas", {"desde": parametros["desde"], "hasta": parametros["hasta"]})
 
 
 st.title("📊 Panel de ventas")
@@ -212,6 +211,77 @@ with tab_ventas:
         },
     )
 
+    nueva_venta = st.toggle("Añadir nueva venta")
+    if nueva_venta:
+        # las lineas tendran esta forma: {producto_id: cantidad}
+        carrito = st.session_state.setdefault("carrito", {})
+        prod = {p["id"]: p for p in productos}
+        cli = {c["id"]: c["nombre"] for c in clientes}
+
+        def etiqueta(id):
+            p = prod[id]
+            stock = f" · stock {p['stock']}" if p["tipo"] == "fisico" else " · digital"
+            return f"{p['nombre']} · {eur(p['precio'])}{stock}"
+
+
+        cliente_id = st.selectbox("Cliente", list(cli), format_func=lambda id: cli[id])
+        producto_id = st.selectbox("Producto", list(prod), format_func=etiqueta)
+        cantidad = st.number_input("Cantidad", min_value=1, value=1)
+
+        if st.button("Añadir línea"):
+            carrito[producto_id] = int(carrito.get(producto_id, 0)) + cantidad
+
+        filas = [
+            {
+                "Producto": prod[id]["nombre"],
+                "Cantidad": cant,
+                "Precio unit.": prod[id]["precio"],
+                "Subtotal": round(cant * prod[id]["precio"], 2)
+            } for id, cant in carrito.items()
+        ]
+
+        st.dataframe(pd.DataFrame(filas),
+                     hide_index=True,
+                     width="stretch",
+                     column_config={"Precio unit.": st.column_config.NumberColumn(format="%.2f €"),
+                                    "Subtotal": st.column_config.NumberColumn(format="%.2f €")})
+        st.write(f"**Total: {eur(sum(f['Subtotal'] for f in filas))}**")
+
+        for i, c in carrito.items():
+            if prod[i]["tipo"] == "fisico" and c > prod[i]["stock"]:
+                st.warning(f"Stock insuficiente de {prod[i]['nombre']}: pides {c} y hay {prod[i]['stock']}.")
+
+        b1, b2 = st.columns([1, 4])
+        if b2.button("Vaciar"):
+            carrito.clear()
+            st.rerun()
+
+        if b1.button("Registrar venta", type="primary"):
+            if not carrito:
+                st.info("Añade al menos un producto a la venta.")
+                st.stop()
+
+            datos_json = {
+                "cliente_id": cliente_id,
+                "lineas": [
+                    {
+                        "producto_id": i,
+                        "cantidad": c
+                    } for i, c in carrito.items()
+                ]
+            }
+
+            resp = http.post(f"{url}/venta", json=datos_json)
+            if resp.status_code >= 400:
+                data = resp.json()
+                st.warning(f"Error: {resp.status_code},  {data.get("detail", data)}")
+            else:
+                st.toast(f"Venta registrada.", duration="long")
+                carrito.clear()
+                st.cache_data.clear()  # para que las tablas y graficos recojan los nuevos datos
+                st.rerun()
+
+
 #------------------ 3ra pestaña ------------------#
 with tab_clientes:
     st.dataframe(clientes)
@@ -223,19 +293,21 @@ with tab_clientes:
         ciudad = st.text_input("Ciudad")
         fecha = date.today().isoformat()
 
-        if st.button("Guardar", key="clie_key") and nombre:
-            datos_json = {
+        if st.button("Guardar", key="clie_key", type="primary") and nombre:
+            datos_json2 = {
                 "nombre": nombre,
                 "email": email,
                 "ciudad": ciudad,
                 "fecha_alta": fecha
             }
-            resp = http.post(f"{url}/cliente", json=datos_json)
+            resp = http.post(f"{url}/cliente", json=datos_json2)
             if resp.status_code >= 400:
                 data = resp.json()
                 st.warning(f"Error: {resp.status_code},  {data.get("detail", data)}")
             else:
-                st.success(f"Cliente guardado.")
+                st.toast(f"Cliente guardado.", duration="long")
+                st.cache_data.clear()  # para que las tablas y graficos recojan los nuevos datos
+                st.rerun()
 
 
 #------------------ 4ta pestaña ------------------#
@@ -250,19 +322,23 @@ with tab_productos:
         categoria = st.text_input("Categoria")
         precio = st.number_input("Precio")
         coste = st.number_input("Coste")
+        stock, peso_kg = "", ""
+        tamano_mb, licencia = "", ""
 
         if tipo_producto == "Fisico":
             tipo = "fisico"
             stock = st.number_input("Stock" , value=0)
             peso_kg = st.number_input("Peso KG")
+            api_producto = "/producto_fisico"
 
         elif tipo_producto == "Digital":
             tipo = "digital"
             tamano_mb = st.number_input("Tamaño MB", value=0)
             licencia = st.selectbox("licencia", ["personal", "comercial"])
+            api_producto = "/producto_digital"
 
-        if st.button("Guardar", key="prod_key") and nombre:
-            datos_json = {
+        if st.button("Guardar", key="prod_key", type="primary") and nombre:
+            datos_json3 = {
                 "nombre": nombre,
                 "categoria": categoria,
                 "tipo": tipo,
@@ -273,3 +349,12 @@ with tab_productos:
                 "tamano_mb": tamano_mb,
                 "licencia": licencia
             }
+            resp = http.post(f"{url}{api_producto}", json=datos_json3)
+
+            if resp.status_code >= 400:
+                data = resp.json()
+                st.warning(f"Error: {resp.status_code},  {data.get("detail", data)}")
+            else:
+                st.toast(f"Producto guardado.", duration="long")
+                st.cache_data.clear()  # para que las tablas y graficos recojan los nuevos datos
+                st.rerun()

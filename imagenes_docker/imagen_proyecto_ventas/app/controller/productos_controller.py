@@ -7,11 +7,11 @@ router = APIRouter()
 servicio = ProductosService()
 
 
-@router.post("/producto_fisico", response_model=ProductoFisico)
+@router.post("/producto_fisico")
 def alta_producto_fisico(producto_fisico: ProductoFisico):
     return alta_producto(producto_fisico)
 
-@router.post("/producto_digital", response_model=ProductoDigital)
+@router.post("/producto_digital")
 def alta_producto_digital(producto_digital: ProductoDigital):
     return alta_producto(producto_digital)
 
