@@ -1,5 +1,5 @@
 SET NAMES utf8mb4;
--- Ventas y detalle generados con generar_ventas.py
+-- Ventas y detalle
 USE tienda;
 
 INSERT INTO ventas (cliente_id, fecha) VALUES

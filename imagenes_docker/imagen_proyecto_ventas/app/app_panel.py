@@ -2,7 +2,6 @@ import streamlit as st
 import httpx as http
 import pandas as pd
 import matplotlib.pyplot as plt
-import os
 from datetime import date
 
 url = "http://localhost:8005"
@@ -121,6 +120,10 @@ with st.sidebar:
     parametros = {"desde": rango[0].isoformat(), "hasta": rango[1].isoformat()}
     if categoria != "Todas":
         parametros["categoria"] = categoria
+
+    if len(rango) != 2:
+        st.info("Selecciona también la fecha final del rango.")
+        st.stop()
 
     # borra la cache y se vuelven a pedir los datos a las apis
     if st.sidebar.button("Actualizar datos"):
