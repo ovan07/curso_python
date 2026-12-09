@@ -142,6 +142,10 @@ ventas = api_get("/ventas", {"desde": parametros["desde"], "hasta": parametros["
 st.title("📊 Panel de ventas")
 st.caption(f"{rango[0]:%d/%m/%Y} – {rango[1]:%d/%m/%Y} · Categoría: {categoria}")
 
+if resumen["n_ventas"] == 0:
+    st.warning("No hay ventas con los filtros seleccionados.")
+    st.stop()
+
 tab_resumen, tab_ventas, tab_clientes, tab_productos = st.tabs(["Resumen", "Ventas", "Clientes", "Productos"])
 
 
