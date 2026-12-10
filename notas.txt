@@ -46,7 +46,7 @@ docker build -t imgformacion .
 docker run --name formacion -p 8002:8000 imgformacion
 
 docker build -t img_ventas .
-docker run --name ventas -e HOST_DB=10.95.146.202 -e PASS_DB=root -p 8005:8000 img_ventas
+docker run --name ventas -e HOST_DB=10.95.146.202 -e PASS_DB=root -p 8000:8000 img_ventas
 
 
 docker ps
@@ -98,3 +98,10 @@ proyecto_ventas/
     ├── requirements.txt
     └── app.py
 
+
+---------------------------------------------------------------------------------------------------------
+Fundamentos de Java:
+https://www.udemy.com/course/aprende-a-programar-en-java/?couponCode=DD3B4F8E93D89610A8F7
+
+Programación orientada a objetos:
+https://www.udemy.com/course/programacion-orientada-a-objetos-con-java-b/?couponCode=BBC7DDD3AAB2CBEFFDD7
