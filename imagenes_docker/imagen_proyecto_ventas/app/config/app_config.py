@@ -4,7 +4,7 @@ import os
 
 dbconfig = {
     "user": "root",
-    "password": os.getenv("PASS_DB", "root"),
+    "password": os.getenv("PASS_DB", ""),
     "host": os.getenv("HOST_DB", "localhost"),
     "port": 3306,
     "database": "tienda",

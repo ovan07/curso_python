@@ -4,7 +4,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from datetime import date
 
-url = "http://localhost:8005"
+url = "http://localhost:8000"
 
 st.set_page_config(
     page_title="Panel de ventas",
@@ -126,7 +126,7 @@ with st.sidebar:
         st.stop()
 
     # borra la cache y se vuelven a pedir los datos a las apis
-    if st.sidebar.button("Actualizar datos"):
+    if st.sidebar.button("Refrescar cache"):
         st.cache_data.clear()
         st.rerun()
 
