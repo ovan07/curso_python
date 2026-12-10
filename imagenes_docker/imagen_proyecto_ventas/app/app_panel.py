@@ -103,15 +103,12 @@ productos = api_get("/productos")
 clientes = api_get("/clientes")
 ventas_todas = api_get("/ventas")
 
-tab_resumen, tab_ventas, tab_clientes, tab_productos = st.tabs(["Resumen", "Ventas", "Clientes", "Productos"])
-
 fechas = pd.to_datetime([v["fecha"] for v in ventas_todas])
 f_min = fechas.min().date()
 f_max = fechas.max().date()
 
 if not ventas_todas:
-    with tab_resumen:
-        st.info("Todavía no hay ventas registradas.")
+    st.toast("Todavía no hay ventas registradas.", icon="🚨")
     st.stop()
 
 #------------------ Barra lateral ------------------#
@@ -125,8 +122,7 @@ with st.sidebar:
 
     # si no ha seleccionado la fecha final, evitar calcular para que no de error
     if len(rango) != 2:
-        with tab_resumen:
-            st.info("Selecciona también la fecha final del rango.")
+        st.toast("Selecciona también la fecha final del rango.", icon="🚨")
         st.stop()
 
     parametros = {"desde": rango[0].isoformat(), "hasta": rango[1].isoformat()}
@@ -151,10 +147,10 @@ st.title("📊 Panel de ventas")
 st.caption(f"{rango[0]:%d/%m/%Y} – {rango[1]:%d/%m/%Y} · Categoría: {categoria}")
 
 if resumen["n_ventas"] == 0:
-    for pestana in (tab_resumen, tab_ventas):
-        with pestana:
-            st.warning("No hay ventas con los filtros seleccionados.")
+    st.toast("No hay ventas con los filtros seleccionados.", icon="🚨")
     st.stop()
+
+tab_resumen, tab_ventas, tab_clientes, tab_productos = st.tabs(["Resumen", "Ventas", "Clientes", "Productos"])
 
 #------------------ 1er pestaña ------------------#
 with tab_resumen:
