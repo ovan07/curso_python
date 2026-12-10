@@ -103,10 +103,16 @@ productos = api_get("/productos")
 clientes = api_get("/clientes")
 ventas_todas = api_get("/ventas")
 
+tab_resumen, tab_ventas, tab_clientes, tab_productos = st.tabs(["Resumen", "Ventas", "Clientes", "Productos"])
+
 fechas = pd.to_datetime([v["fecha"] for v in ventas_todas])
 f_min = fechas.min().date()
 f_max = fechas.max().date()
 
+if not ventas_todas:
+    with tab_resumen:
+        st.info("Todavía no hay ventas registradas.")
+    st.stop()
 
 #------------------ Barra lateral ------------------#
 with st.sidebar:
@@ -117,13 +123,15 @@ with st.sidebar:
     categoria = st.selectbox("Categoría", ["Todas"] + sorted(lista_categoria))
     top_n = st.number_input("Elementos en los Tops", value=5, min_value=3, max_value=10)
 
+    # si no ha seleccionado la fecha final, evitar calcular para que no de error
+    if len(rango) != 2:
+        with tab_resumen:
+            st.info("Selecciona también la fecha final del rango.")
+        st.stop()
+
     parametros = {"desde": rango[0].isoformat(), "hasta": rango[1].isoformat()}
     if categoria != "Todas":
         parametros["categoria"] = categoria
-
-    if len(rango) != 2:
-        st.info("Selecciona también la fecha final del rango.")
-        st.stop()
 
     # borra la cache y se vuelven a pedir los datos a las apis
     if st.sidebar.button("Refrescar cache"):
@@ -143,11 +151,10 @@ st.title("📊 Panel de ventas")
 st.caption(f"{rango[0]:%d/%m/%Y} – {rango[1]:%d/%m/%Y} · Categoría: {categoria}")
 
 if resumen["n_ventas"] == 0:
-    st.warning("No hay ventas con los filtros seleccionados.")
+    for pestana in (tab_resumen, tab_ventas):
+        with pestana:
+            st.warning("No hay ventas con los filtros seleccionados.")
     st.stop()
-
-tab_resumen, tab_ventas, tab_clientes, tab_productos = st.tabs(["Resumen", "Ventas", "Clientes", "Productos"])
-
 
 #------------------ 1er pestaña ------------------#
 with tab_resumen:
